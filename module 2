@@ -1,0 +1,168 @@
+import java.util.*;
+
+class LibraryItem {
+    private int id;
+    private String title;
+    private boolean borrowed;
+
+    LibraryItem(int id, String title) {
+        this.id = id;
+        this.title = title;
+        this.borrowed = false;
+    }
+
+    public int getId() { return id; }
+    public String getTitle() { return title; }
+    public boolean isBorrowed() { return borrowed; }
+
+    public void setTitle(String title) { this.title = title; }
+    public void borrow() { borrowed = true; }
+    public void returned() { borrowed = false; }
+
+    public void view() {
+        System.out.println(id + " | " + title + " | " + (borrowed ? "Borrowed" : "Available"));
+    }
+}
+
+class Book extends LibraryItem {
+    private String author;
+
+    Book(int id, String title, String author) {
+        super(id, title);
+        this.author = author;
+    }
+
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+
+    @Override
+    public void view() {
+        System.out.println(getId() + " | " + getTitle() + " | " + author + " | " + (isBorrowed() ? "Borrowed" : "Available"));
+    }
+}
+
+class Magazine extends LibraryItem {
+    private int issueNumber;
+
+    Magazine(int id, String title, int issueNumber) {
+        super(id, title);
+        this.issueNumber = issueNumber;
+    }
+
+    public int getIssueNumber() { return issueNumber; }
+    public void setIssueNumber(int issueNumber) { this.issueNumber = issueNumber; }
+
+    @Override
+    public void view() {
+        System.out.println(getId() + " | " + getTitle() + " | Issue: " + issueNumber + " | " + (isBorrowed() ? "Borrowed" : "Available"));
+    }
+}
+
+public class Main {
+    private static Scanner sc = new Scanner(System.in);
+    private static List<LibraryItem> library = new ArrayList<>();
+    private static int idCounter = 1;
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n=== MODULE 2: ADVANCED LIBRARY ===");
+            System.out.println("1. Add Book");
+            System.out.println("2. Add Magazine");
+            System.out.println("3. View Items");
+            System.out.println("4. Update Item");
+            System.out.println("5. Borrow Item");
+            System.out.println("6. Return Item");
+            System.out.println("7. Delete Item");
+            System.out.println("8. Exit");
+
+            int choice = getInt("Choose an option: ");
+            switch (choice) {
+                case 1 -> addBook();
+                case 2 -> addMagazine();
+                case 3 -> viewItems();
+                case 4 -> updateItem();
+                case 5 -> borrowItem();
+                case 6 -> returnItem();
+                case 7 -> deleteItem();
+                case 8 -> { System.out.println("Exiting..."); return; }
+                default -> System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    private static int getInt(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try { return Integer.parseInt(sc.nextLine()); }
+            catch (NumberFormatException e) { System.out.println("Enter a valid number."); }
+        }
+    }
+
+    private static void addBook() {
+        System.out.print("Enter Book Title: "); String title = sc.nextLine();
+        System.out.print("Enter Author: "); String author = sc.nextLine();
+        library.add(new Book(idCounter++, title, author));
+        System.out.println("Book added!");
+    }
+
+    private static void addMagazine() {
+        System.out.print("Enter Magazine Title: "); String title = sc.nextLine();
+        int issue = getInt("Enter Issue Number: ");
+        library.add(new Magazine(idCounter++, title, issue));
+        System.out.println("Magazine added!");
+    }
+
+    private static void viewItems() {
+        if (library.isEmpty()) { System.out.println("No items found."); return; }
+        System.out.println("\n--- Library Items ---");
+        for (LibraryItem item : library) item.view();
+    }
+
+    private static void updateItem() {
+        int id = getInt("Enter Item ID to update: ");
+        for (LibraryItem item : library) {
+            if (item.getId() == id) {
+                System.out.print("Enter new title: "); item.setTitle(sc.nextLine());
+                if (item instanceof Book) {
+                    System.out.print("Enter new author: "); ((Book)item).setAuthor(sc.nextLine());
+                } else if (item instanceof Magazine) {
+                    int issue = getInt("Enter new issue number: "); ((Magazine)item).setIssueNumber(issue);
+                }
+                System.out.println("Item updated!");
+                return;
+            }
+        }
+        System.out.println("Item not found!");
+    }
+
+    private static void borrowItem() {
+        int id = getInt("Enter ID to borrow: ");
+        for (LibraryItem item : library) {
+            if (item.getId() == id) {
+                if (!item.isBorrowed()) { item.borrow(); System.out.println("Item borrowed!"); }
+                else System.out.println("Item already borrowed.");
+                return;
+            }
+        }
+        System.out.println("Item not found!");
+    }
+
+    private static void returnItem() {
+        int id = getInt("Enter ID to return: ");
+        for (LibraryItem item : library) {
+            if (item.getId() == id) {
+                if (item.isBorrowed()) { item.returned(); System.out.println("Item returned!"); }
+                else System.out.println("Item was not borrowed.");
+                return;
+            }
+        }
+        System.out.println("Item not found!");
+    }
+
+    private static void deleteItem() {
+        int id = getInt("Enter ID to delete: ");
+        boolean removed = library.removeIf(item -> item.getId() == id);
+        if (removed) System.out.println("Item deleted!");
+        else System.out.println("Item not found!");
+    }
+}
